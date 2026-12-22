@@ -50,19 +50,20 @@ function handle_completion_insecurities() {
   [[ -z "${insecure_dirs}" ]] && return
 
   # List ownership and permissions of all insecure directories.
-  warn "Insecure completion-dependent directories detected:"
+  print -u2 -r -- "Insecure completion-dependent directories detected:"
 
-  ls -ld "${(@)insecure_dirs}"
+  ls -ld "${(@)insecure_dirs}" >&2
 
-  warn 'For safety, we will not load completions from these directories until\n'
-  warn 'you fix their permissions and ownership and restart zsh.\n'
-  warn 'See the above list for directories with group or other writability.\n'
-  warn '\n'
-  warn 'To fix your permissions you can do so by disabling\n'
-  warn 'the write permission of "group" and "others" and making sure that the\n'
-  warn 'owner of these directories is either root or your current user.\n'
-  warn 'The following command may help:\n'
-  warn '    compaudit | xargs chmod g-w,o-w\n'
+  print -u2 -rl -- \
+    'For safety, we will not load completions from these directories until' \
+    'you fix their permissions and ownership and restart zsh.' \
+    'See the above list for directories with group or other writability.' \
+    '' \
+    'To fix your permissions you can do so by disabling' \
+    'the write permission of "group" and "others" and making sure that the' \
+    'owner of these directories is either root or your current user.' \
+    'The following command may help:' \
+    '    compaudit | xargs chmod g-w,o-w'
 }
 
 function generate_compdump() {
