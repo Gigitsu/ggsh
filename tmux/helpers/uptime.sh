@@ -8,7 +8,8 @@ _uptime() {
         ;;
       *Linux*|*CYGWIN*|*MSYS*|*MINGW*)
         boot=0
-        now=$(cut -d' ' -f1 < /proc/uptime)
+        # /proc/uptime holds fractional seconds (e.g. "12345.67"), keep the integer part
+        now=$(cut -d. -f1 < /proc/uptime)
         ;;
       *OpenBSD*)
         boot=$(sysctl -n kern.boottime)
@@ -22,8 +23,8 @@ _uptime() {
     h=$(($uptime/60/60%24))
     m=$(($uptime/60%60))
 
-    (( $d > 0 )) && printf "%dd" $d
-    (( $h > 0 )) && printf "%dh" $h
+    [ "$d" -gt 0 ] && printf "%dd" $d
+    [ "$h" -gt 0 ] && printf "%dh" $h
     printf "%dm" $m
 }
 
