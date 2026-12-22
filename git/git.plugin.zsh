@@ -23,7 +23,7 @@ function git_clone_onto_srcdir() {
   local fn=$1; shift
 
   if [[ ! -z $1 ]]; then
-    local url=${1%%.git*}
+    local url=${1%.git}
     local repo_path="/${url##*(://|@)}"
     repo_path="${repo_path/://}"
 
