@@ -31,9 +31,9 @@ function git_clone_onto_srcdir() {
     local awk_format='{n=split($1,parts,"/");print $1 repo_path,parts[n] " -> " $1 repo_path}'
     local outdir=$(find "$srcdir" ! -path "$srcdir" -type d -maxdepth 1 | awk -v repo_path="$repo_path" $awk_format | fzf --header='Clone for >' --with-nth 2.. --nth 1 | cut -d ' ' -f1)
 
-    [[ ! -z "$outdir" ]] && sh -c "mkdir -p ${outdir} && ${fn} ${url} ${outdir}"
+    [[ -n "$outdir" ]] && mkdir -p -- "$outdir" && ${=fn} -- "$url" "$outdir"
   else
-    sh -c "${fn}"
+    ${=fn}
   fi
 }
 
