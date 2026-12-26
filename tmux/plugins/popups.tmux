@@ -6,6 +6,7 @@
 
 open_session="$1/helpers/open_session.sh"
 project_formatter="$1/helpers/project_formatter.awk"
+lazygit="$1/helpers/lazygit.sh"
 
 #################################
 ###          Options          ###
@@ -40,8 +41,7 @@ tmux set -gq popup-border-style default
 tmux bind -n M-s display-popup -h 95% -w 95% -E "tmux new-session -A -s scratch"
 
 #--- Git
-tmux bind -n M-g display-popup -h 95% -w 95% -d '#{pane_current_path}' \
-  -E 'if [ -f ./local-lazygit.sh ]; then bash ./local-lazygit.sh; else lazygit; fi'
+tmux bind -n M-g display-popup -h 95% -w 95% -d '#{pane_current_path}' -E "\"$lazygit\""
 
 #--- Navigation
 tmux bind -N "Open a git repository under $projects_src" -n C-o  display-popup -h 90% -w 90% -E "$list_git_folders_fn |\
