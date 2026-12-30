@@ -116,10 +116,16 @@ function generate_compdump() {
 function _ggsh_described_aliases() {
   local -a names=( ${(ko)aliases} ) lines
   local -i width=${#${(O@)names//?/x}[1]}
-  local name
+  local -i columns=COLUMNS-1
+  local name line
+
+  # Lines are padded to list one alias per row, which fzf-tab does by itself.
+  (( IN_FZF_TAB )) && columns=0
 
   for name in $names; do
-    lines+=( "${(r:COLUMNS-1:)${:-${(r:width:)name}  -- ${aliases[$name]//$'\n'/ }}}" )
+    line="${(r:width:)name}  -- ${aliases[$name]//$'\n'/ }"
+    (( columns )) && line=${(r:columns:)line}
+    lines+=( "$line" )
   done
 
   compadd "$@" -Q -l -d lines -a names
