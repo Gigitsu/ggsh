@@ -35,7 +35,7 @@ Enhances the [Git][1] distributed version control system by providing aliases.
 | gca   | `git commit --verbose --all`                         | Stages all modified and deleted files.                                                               |
 | gcaS  | `git commit --verbose --all --gpg-sign`              | Stages all modified and deleted files. (Signed)                                                      |
 | gcm   | `git commit --message`                               | Records changes to the repository with the given message.                                            |
-| gcmS  | `git commit --message --gpg-sign`                    | Records changes to the repository with the given message. (Signed)                                   |
+| gcmS  | `git commit --gpg-sign --message`                    | Records changes to the repository with the given message. (Signed)                                   |
 | gcam  | `git commit --all --message`                         | Stages all modified and deleted files, and records changes to the repository with the given message. |
 | gco   | `git checkout`                                       | Checks out a branch or paths to work tree.                                                           |
 | gcO   | `git checkout --patch`                               | Checks out hunks from the index or the tree interactively.                                           |
@@ -49,7 +49,6 @@ Enhances the [Git][1] distributed version control system by providing aliases.
 | gcR   | `git reset "HEAD^"`                                  | Removes the _HEAD_ commit.                                                                           |
 | gcs   | `git show`                                           | Displays commits with various objects.                                                               |
 | gcsS  | `git show --pretty:short --show-signature`           | Displays commits with GPG signature.                                                                 |
-| gcl   | `git-commit-lost`                                    | Lists lost commits.                                                                                  |
 | gcy   | `git cherry --verbose --abbrev`                      | Displays commits yet to be applied to upstream in the short format.                                  |
 | gcY   | `git cherry --verbose`                               | Displays commits yet to be applied to upstream.                                                      |
 
@@ -184,7 +183,7 @@ Enhances the [Git][1] distributed version control system by providing aliases.
 | gg    | `git grep`                         | Displays lines matching a pattern.                  |
 | ggi   | `git grep --ignore-case`           | Displays lines matching a pattern ignoring case.    |
 | ggm   | `git grep --files-with-matches`    | Display names only of lines matching a pattern.     |
-| ggM   | `git grep --files-without-matches` | Display names only of lines not matching a pattern. |
+| ggM   | `git grep --files-without-match`   | Display names only of lines not matching a pattern. |
 | ggl   | `undefined`                        | Lists files matching a pattern.                     |
 | ggL   | `undefined`                        | Lists files that are not matching a pattern.        |
 | ggv   | `git grep --invert-match`          | Displays lines not matching a pattern.              |
@@ -239,8 +238,8 @@ Enhances the [Git][1] distributed version control system by providing aliases.
 | gpa   | `git push --all`                                                                                               | Updates remote branches along with associated objects.                                                               |
 | gpA   | `git push --all && git push --tags`                                                                            | Updates remote branches and tags along with associated objects.                                                      |
 | gpt   | `git push --tags`                                                                                              | Updates remote tags along with associated objects.                                                                   |
-| gpc   | `git push --set-upstream origin "$(git-branch-current 2> /dev/null)"`                                          | Updates remote refs along with associated objects and adds _origin_ as an upstream reference for the current branch. |
-| gpp   | `git pull origin "$(git-branch-current 2> /dev/null)" && git push origin "$(git-branch-current 2> /dev/null)"` | Pulls and pushes from origin to origin.                                                                              |
+| gpc   | `git push --set-upstream origin "$(git branch --show-current)"`                                                | Updates remote refs along with associated objects and adds _origin_ as an upstream reference for the current branch. |
+| gpp   | `git pull origin "refs/heads/$(git branch --show-current)" && git push origin "$(git branch --show-current)"`  | Pulls and pushes from origin to origin.                                                                              |
 
 ### Rebase (r)
 
@@ -264,7 +263,6 @@ Enhances the [Git][1] distributed version control system by providing aliases.
 | gRu   | `git remote update`    | Fetches remotes updates.                              |
 | gRp   | `git remote prune`     | Prunes all stale remote tracking branches.            |
 | gRs   | `git remote show`      | Displays information about a given remote.            |
-| gRb   | `git-hub-browse`       | Opens a remote on [GitHub][3] in the default browser. |
 
 ### Stash (s)
 
@@ -273,12 +271,9 @@ Enhances the [Git][1] distributed version control system by providing aliases.
 | gs    | `git stash`                                       | Stashes the changes of the dirty working directory.                      |
 | gsa   | `git stash apply`                                 | Applies the changes recorded in a stash to the working directory.        |
 | gsx   | `git stash drop`                                  | Drops a stashed state.                                                   |
-| gsX   | `git-stash-clear-interactive`                     | Drops all the stashed states.                                            |
 | gsl   | `git stash list`                                  | Lists stashed states.                                                    |
-| gsL   | `git-stash-dropped`                               | Lists dropped stashed states.                                            |
 | gsd   | `git stash show --patch --stat`                   | Displays changes between the stash and its original parent.              |
 | gsp   | `git stash pop`                                   | Removes and applies a single stashed state from the stash list.          |
-| gsr   | `git-stash-recover`                               | Recovers a given stashed state.                                          |
 | gss   | `git stash save --include-untracked`              | Stashes the changes of the dirty working directory, including untracked. |
 | gsS   | `git stash save --patch --no-keep-index`          | Stashes the changes of the dirty working directory interactively.        |
 | gsw   | `git stash save --include-untracked --keep-index` | Stashes the changes of the dirty working directory retaining the index.  |
@@ -293,10 +288,8 @@ Enhances the [Git][1] distributed version control system by providing aliases.
 | gSi   | `git submodule init`                        | Initializes submodules.                                                      |
 | gSI   | `git submodule update --init --recursive`   | Initializes and clones submodules recursively.                               |
 | gSl   | `git submodule status`                      | Lists the commits of all submodules.                                         |
-| gSm   | `git-submodule-move`                        | Moves a submodule.                                                           |
 | gSs   | `git submodule sync`                        | Synchronizes submodules' remote URL to the value specified in _.gitmodules_. |
 | gSu   | `git submodule update --remote --recursive` | Fetches and merges the latest changes for all submodule.                     |
-| gSx   | `git-submodule-remove`                      | Removes a submodule.                                                         |
 
 ### Tag (t)
 
