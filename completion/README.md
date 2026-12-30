@@ -2,9 +2,9 @@
 
 Loads and configures <kbd>TAB</kbd> completion.
 
-Load this plugin before plugins that call `compdef` or read `_comps`, such as
-`kubectl`. Directories holding completion functions must be added to `fpath` before
-this plugin is loaded.
+Load this plugin before plugins that call `compdef`, such as `kubectl`, unless the
+`compdef-queue` plugin is loaded first. Directories holding completion functions must
+be added to `fpath` before this plugin is loaded.
 
 Matching ignores case, also for partial words and substrings: both `f-b` and `bar`
 complete to `Foo-Bar`.

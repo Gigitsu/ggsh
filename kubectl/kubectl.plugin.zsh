@@ -8,12 +8,17 @@
 # Check if kubectl exists
 (( ! $+commands[kubectl] )) && return 1
 
+# Generate the completion in background, moving it in place only when it is complete,
+# so that compinit never sees a partial file.
 _completion_path="$HOME/.cache/ggsh/share/site-functions/_kubectl"
-if [[ ! -f $_completion_path ]]; then
-  mkdir -p $(dirname $_completion_path)
-  kubectl completion zsh 2> /dev/null >| $_completion_path &|
+if [[ ! -s $_completion_path ]]; then
+  mkdir -p "${_completion_path:h}"
+  {
+    _completion="$(kubectl completion zsh 2> /dev/null)" && [[ -n $_completion ]] &&
+      print -r -- "$_completion" >| "${_completion_path:h}/.kubectl.$$" &&
+      mv -f "${_completion_path:h}/.kubectl.$$" "$_completion_path"
+  } &|
 fi
-unset _completion_path
 
 # This command is used a LOT both below and in daily life
 alias k=kubectl
@@ -184,13 +189,16 @@ alias kej='kubectl edit job'
 alias kdj='kubectl describe job'
 alias kdelj='kubectl delete job'
 
-# Only run if the user actually has kubectl installed
-if (( ${+_comps[kubectl]} )); then
-  function kj() { kubectl "$@" -o json | jq; }
-  function kjx() { kubectl "$@" -o json | fx; }
-  function ky() { kubectl "$@" -o yaml | yh; }
+function kj() { kubectl "$@" -o json | jq; }
+function kjx() { kubectl "$@" -o json | fx; }
+function ky() { kubectl "$@" -o yaml | yh; }
 
+# The completion is available from the shell after the one that generated it. Before
+# compinit has run, compdef exists only if the compdef-queue plugin is loaded.
+if (( $+_comps[kubectl] )) || { (( ! $+_comps && $+functions[compdef] )) && [[ -s $_completion_path ]] }; then
   compdef kj=kubectl
   compdef kjx=kubectl
   compdef ky=kubectl
 fi
+
+unset _completion_path

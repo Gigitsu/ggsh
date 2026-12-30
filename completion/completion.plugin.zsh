@@ -154,6 +154,15 @@ autoload -Uz compaudit compinit
 # Generates compdump to speed up shell start-up
 generate_compdump
 
+# Replay the calls recorded by the compdef-queue plugin, now that compdef is available.
+() {
+  local call
+  for call in $_ggsh_compdef_queue; do
+    compdef "${(@Q)${(z)call}}"
+  done
+  unset _ggsh_compdef_queue
+}
+
 # Show what each alias expands to when completing command names. Zsh has no style
 # for this, so replace the aliases entry of its own `_command_names`; if that entry
 # ever changes upstream, the plain list of names is shown instead.
