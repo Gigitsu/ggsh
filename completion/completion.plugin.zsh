@@ -83,12 +83,21 @@ function generate_compdump() {
   # - '#q' is an explicit glob qualifier that makes globbing work within zsh's [[ ]] construct.
   # - 'N' makes the glob pattern evaluate to nothing when it doesn't match (rather than throw a globbing error)
   # - 'mh-20' matches files (or directories or whatever) modified in the last 20 hours.
-  if [[ $zcompdump_path(#qNmh-20) ]]; then
+  #
+  # A site-functions directory newer than the dump means that completions were added
+  # or removed, so the dump is checked again regardless of its age.
+  local -a newer_dirs=( ${^fpath}(N-/e['[[ $REPLY -nt $zcompdump_path ]]']) )
+
+  if [[ $zcompdump_path(#qNmh-20) ]] && (( ! $#newer_dirs )); then
     # The -C flag bypasses both the check for rebuilding the dump file and the
     # usual call to compaudit and it implies -i flag
     compinit -C -d "$zcompdump_path"
   else
     mkdir -p "$zcompdump_path:h"
+
+    # The audit is slow, so warn about insecure directories only when it is needed.
+    handle_completion_insecurities
+
     compinit -i -d "$zcompdump_path"
     # Keep $zcompdump_path younger than cache time even if it isn't regenerated.
     touch "$zcompdump_path"
@@ -120,9 +129,6 @@ function _ggsh_described_aliases() {
 
 autoload -Uz compaudit compinit
 
-# If completion insecurities exist, warn the user
-handle_completion_insecurities
-
 # Generates compdump to speed up shell start-up
 generate_compdump
 
@@ -131,6 +137,12 @@ generate_compdump
 # ever changes upstream, the plain list of names is shown instead.
 autoload -Uz +X _command_names
 functions[_command_names]=${functions[_command_names]/compadd -Qk aliases/_ggsh_described_aliases}
+
+#--- Key bindings
+
+# Move backwards through the completion menu with Shift+Tab.
+zmodload zsh/complist
+bindkey -M menuselect '^[[Z' reverse-menu-complete
 
 #-- Styles
 
@@ -142,7 +154,9 @@ zstyle ':completion:*:default' list-prompt '%S%M matches%s'
 zstyle ':completion:*' use-cache on
 zstyle ':completion:*' cache-path "$HOME/.cache/ggsh/zcompcache"
 
-zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|[._-]=* r:|=*' 'l:|=* r:|=*'
+# Match case-insensitively, then also partial words, then also substrings. The `+`
+# adds each matcher to the previous ones, so that they all ignore case.
+zstyle ':completion:*' matcher-list 'm:{[:lower:][:upper:]}={[:upper:][:lower:]}' '+r:|[._-]=* r:|=*' '+l:|=* r:|=*'
 
 # Group matches and describe.
 zstyle ':completion:*:*:*:*:*' menu select

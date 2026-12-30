@@ -1,9 +1,16 @@
 # Completion
 
-Loads and configures <kbd>TAB</kbd> completion and provides additional
-completions from the [zsh-completions][1] project.
+Loads and configures <kbd>TAB</kbd> completion.
 
-This plugin must be loaded all other plugins that provide completion definitions.
+Load this plugin before plugins that call `compdef` or read `_comps`, such as
+`kubectl`. Directories holding completion functions must be added to `fpath` before
+this plugin is loaded.
+
+Matching ignores case, also for partial words and substrings: both `f-b` and `bar`
+complete to `Foo-Bar`.
+
+The completion dump is checked again when it is older than 20 hours, or when a
+directory in `fpath` has changed. Insecure directories are reported only then.
 
 ## Aliases
 
@@ -17,6 +24,10 @@ gfcr  -- git clone --recurse-submodules
 
 Expansions longer than the terminal width are truncated.
 
+## Key bindings
+
+- <kbd>Shift</kbd>+<kbd>TAB</kbd> move backwards through the completion menu.
+
 ## Options
 
 - `COMPLETE_IN_WORD` complete from both ends of a word.
@@ -26,17 +37,15 @@ Expansions longer than the terminal width are truncated.
 - `AUTO_LIST` automatically list choices on ambiguous completion.
 - `AUTO_PARAM_SLASH` if completed parameter is a directory, add a trailing slash (`/`).
 - `EXTENDED_GLOB` needed for file modification glob modifiers with _compinit_.
+
+The following options are disabled:
+
 - `MENU_COMPLETE` autoselect the first completion entry.
-- `FLOW_CONTROL` disable start/stop characters in shell editor.
+- `FLOW_CONTROL` enable start/stop characters in shell editor.
+- `CASE_GLOB` make globbing case-sensitive.
 
 ## Variables
 
-- `LS_COLORS` used by default for Zsh [standard style][2] 'list-colors'.
+- `LS_COLORS` used by default for Zsh [standard style][1] 'list-colors'.
 
-## Contributors
-
-Completions should be submitted to the [zsh-completions][1] project according to
-its rules and regulations. This module will be synchronized against it.
-
-[1]: https://github.com/zsh-users/zsh-completions
-[2]: https://zsh.sourceforge.net/Doc/Release/Completion-System.html#Standard-Styles
+[1]: https://zsh.sourceforge.net/Doc/Release/Completion-System.html#Standard-Styles
