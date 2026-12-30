@@ -5,6 +5,18 @@ completions from the [zsh-completions][1] project.
 
 This plugin must be loaded all other plugins that provide completion definitions.
 
+## Aliases
+
+When completing a command name, aliases are listed one per line along with what
+they expand to:
+
+```
+gfc   -- git clone
+gfcr  -- git clone --recurse-submodules
+```
+
+Expansions longer than the terminal width are truncated.
+
 ## Options
 
 - `COMPLETE_IN_WORD` complete from both ends of a word.

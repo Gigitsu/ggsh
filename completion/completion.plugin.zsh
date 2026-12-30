@@ -103,6 +103,19 @@ function generate_compdump() {
   } &!
 }
 
+# Complete aliases, one per line, along with their expansion.
+function _ggsh_described_aliases() {
+  local -a names=( ${(ko)aliases} ) lines
+  local -i width=${#${(O@)names//?/x}[1]}
+  local name
+
+  for name in $names; do
+    lines+=( "${(r:COLUMNS-1:)${:-${(r:width:)name}  -- ${aliases[$name]//$'\n'/ }}}" )
+  done
+
+  compadd "$@" -Q -l -d lines -a names
+}
+
 #--- Initialization
 
 autoload -Uz compaudit compinit
@@ -112,6 +125,12 @@ handle_completion_insecurities
 
 # Generates compdump to speed up shell start-up
 generate_compdump
+
+# Show what each alias expands to when completing command names. Zsh has no style
+# for this, so replace the aliases entry of its own `_command_names`; if that entry
+# ever changes upstream, the plain list of names is shown instead.
+autoload -Uz +X _command_names
+functions[_command_names]=${functions[_command_names]/compadd -Qk aliases/_ggsh_described_aliases}
 
 #-- Styles
 
