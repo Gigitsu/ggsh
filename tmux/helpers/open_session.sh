@@ -9,6 +9,13 @@ session_exists() {
 
 open_session() {
   local session_path=$1
+
+  # The project list is cached, so it may contain a project that is gone
+  if [[ ! -d "$session_path" ]]; then
+    [[ -n "$session_path" ]] && tmux display-message "Project not found: $session_path"
+    return 1
+  fi
+
   local session_name="$(basename "$session_path" | tr . -)"
   local initialized=$(session_exists $session_name)
 
