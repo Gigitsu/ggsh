@@ -42,7 +42,13 @@ The following options are disabled:
 
 - `MENU_COMPLETE` autoselect the first completion entry.
 - `FLOW_CONTROL` enable start/stop characters in shell editor.
-- `CASE_GLOB` make globbing case-sensitive.
+- `NOMATCH` report an error when a pattern has no matches; it is passed as it is
+  instead, so that `git show HEAD^` works.
+
+## Hosts and users
+
+Hosts are read from `known_hosts`, `/etc/hosts` and `~/.ssh/config`; files that the
+latter includes are not read. System users are offered only when nothing else matches.
 
 ## Variables
 

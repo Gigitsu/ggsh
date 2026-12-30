@@ -17,7 +17,7 @@ setopt EXTENDED_GLOB        # Needed for file modification glob modifiers with c
 
 unsetopt MENU_COMPLETE      # Do not autoselect the first completion entry.
 unsetopt FLOW_CONTROL       # Disable start/stop characters in shell editor.
-unsetopt CASE_GLOB
+unsetopt NOMATCH            # Pass unmatched patterns as they are, e.g. `git show HEAD^`.
 
 #--- Variables
 
@@ -125,6 +125,28 @@ function _ggsh_described_aliases() {
   compadd "$@" -Q -l -d lines -a names
 }
 
+# Set `reply` to the known hosts, as expected by the evaluated `hosts` style.
+function _ggsh_hosts() {
+  emulate -L zsh
+  setopt EXTENDED_GLOB
+
+  local file
+  local -a lines
+  typeset -ga reply=()
+
+  for file in {/etc/ssh/ssh_,$HOME/.ssh/}known_hosts{,2}(N-r); do
+    # Skip comments, hashed hosts and @markers; turn `[host]:port` into `host`.
+    lines=( ${${(f)"$(<$file)"}:#[#|@]*} )
+    reply+=( ${(s:,:)${(j:,:)${lines%%[[:space:]]*}}} )
+  done
+  reply=( ${${${reply:#*[*?!]*}#\[}%%\]*} )
+
+  [[ -r /etc/hosts ]] && reply+=( ${=${(f)"$(</etc/hosts)"}%%\#*} )
+  # Skip patterns, they are not names one can connect to.
+  [[ -r $HOME/.ssh/config ]] && reply+=( ${${=${(M)${(f)"$(<$HOME/.ssh/config)"}:#(#i)[[:space:]]#host[[:space:]=]*}##[[:space:]]#[^[:space:]=]##[[:space:]=]##}:#*[*?!]*} )
+  reply=( ${(u)reply} )
+}
+
 #--- Initialization
 
 autoload -Uz compaudit compinit
@@ -172,9 +194,8 @@ zstyle ':completion:*' group-name ''
 zstyle ':completion:*' verbose yes
 
 # Fuzzy match mistyped completions.
-zstyle ':completion:*' completer _complete _match _approximate
+zstyle ':completion:*' completer _complete _match _ignored _approximate
 zstyle ':completion:*:match:*' original only
-zstyle ':completion:*:approximate:*' max-errors 1 numeric
 
 # Increase the number of errors based on the length of the typed word. But make
 # sure to cap (at 7) the max-errors to avoid hanging.
@@ -201,23 +222,14 @@ zstyle ':completion:*:history-words' menu yes
 # Environment Variables
 zstyle ':completion::*:(-command-|export):*' fake-parameters ${${${_comps[(I)-value-*]#*,}%%,*}:#-*-}
 
-zstyle -e ':completion:*:hosts' hosts 'reply=(
-  ${=${=${=${${(f)"$(cat {/etc/ssh/ssh_,~/.ssh/}known_hosts(|2)(N) 2> /dev/null)"}%%[#| ]*}//\]:[0-9]*/ }//,/ }//\[/ }
-  ${=${(f)"$(cat /etc/hosts(|)(N) <<(ypcat hosts 2> /dev/null))"}%%\#*}
-  ${=${${${${(@M)${(f)"$(cat ~/.ssh/config 2> /dev/null)"}:#Host *}#Host }:#*\**}:#*\?*}}
+zstyle -e ':completion:*:hosts' hosts _ggsh_hosts
+
+# Don't complete system users, that is those with an ID below 1000, except for root...
+zstyle -e ':completion:*:*:*:users' ignored-patterns 'reply=(
+  ${${${(M)${(f)"$(</etc/passwd)"}:#[^:]##:[^:]#:([0-9](#c1,3)|65534|-*):*}%%:*}:#(root|$USER)} "_*"
 )'
 
-# Don't complete uninteresting users...
-zstyle ':completion:*:*:*:users' ignored-patterns \
-  adm amanda apache avahi beaglidx bin cacti canna clamav daemon \
-  dbus distcache dovecot fax ftp games gdm gkrellmd gopher \
-  hacluster haldaemon halt hsqldb ident junkbust ldap lp mail \
-  mailman mailnull mldonkey mysql nagios \
-  named netdump news nfsnobody nobody nscd ntp nut nx openvpn \
-  operator pcap postfix postgres privoxy pulse pvm quagga radvd \
-  rpc rpcuser rpm shutdown squid sshd sync uucp vcsa xfs '_*'
-
-# ... unless we really want to.
+# ... unless nothing else matches.
 zstyle '*' single-ignored show
 
 # Ignore multiple entries.
@@ -235,16 +247,10 @@ zstyle ':completion:*:*:kill:*' insert-ids single
 zstyle ':completion:*:manuals' separate-sections true
 zstyle ':completion:*:manuals.(^1*)' insert-sections true
 
-# Media Players
-zstyle ':completion:*:*:mpg123:*' file-patterns '*.(mp3|MP3):mp3\ files *(-/):directories'
-zstyle ':completion:*:*:mpg321:*' file-patterns '*.(mp3|MP3):mp3\ files *(-/):directories'
-zstyle ':completion:*:*:ogg123:*' file-patterns '*.(ogg|OGG|flac):ogg\ files *(-/):directories'
-zstyle ':completion:*:*:mocp:*' file-patterns '*.(wav|WAV|mp3|MP3|ogg|OGG|flac):ogg\ files *(-/):directories'
-
 # SSH/SCP/RSYNC
 zstyle ':completion:*:(ssh|scp|rsync):*' tag-order 'hosts:-host:host hosts:-domain:domain hosts:-ipaddr:ip\ address *'
 zstyle ':completion:*:(scp|rsync):*' group-order users files all-files hosts-domain hosts-host hosts-ipaddr
-zstyle ':completion:*:ssh:*' group-order users hosts-domain hosts-host users hosts-ipaddr
+zstyle ':completion:*:ssh:*' group-order users hosts-domain hosts-host hosts-ipaddr
 zstyle ':completion:*:(ssh|scp|rsync):*:hosts-host' ignored-patterns '*(.|:)*' loopback ip6-loopback localhost ip6-localhost broadcasthost
 zstyle ':completion:*:(ssh|scp|rsync):*:hosts-domain' ignored-patterns '<->.<->.<->.<->' '^[-[:alnum:]]##(.[-[:alnum:]]##)##' '*@*'
 zstyle ':completion:*:(ssh|scp|rsync):*:hosts-ipaddr' ignored-patterns '^(<->.<->.<->.<->|(|::)([[:xdigit:].]##:(#c,2))##(|%*))' '127.0.0.<->' '255.255.255.255' '::1' 'fe80::*'
