@@ -106,12 +106,12 @@ alias sftp='noglob sftp'
 
 # Define general aliases.
 alias _='sudo'
-alias b='${(z)BROWSER}'
+alias b='${(z)${BROWSER:-${commands[xdg-open]:-open}}}'
 
 alias diffu="diff --unified"
-alias e='${(z)VISUAL:-${(z)EDITOR}}'
+alias e='${(z)${VISUAL:-${EDITOR:-vi}}}'
 alias mkdir="${aliases[mkdir]:-mkdir} -p"
-alias p='${(z)PAGER}'
+alias p='${(z)${PAGER:-less}}'
 alias po='popd'
 alias pu='pushd'
 alias sa='alias | grep -i'
@@ -182,7 +182,7 @@ function pushdls {
 
 # Pops an entry off the directory stack and lists its contents.
 function popdls {
-  builtin popd "$argv[-1]" && ls "${(@)argv[1,-2]}"
+  builtin popd ${argv[-1]:+"$argv[-1]"} && ls "${(@)argv[1,-2]}"
 }
 
 # Prints columns 1 2 3 ... n.
