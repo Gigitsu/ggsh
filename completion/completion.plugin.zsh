@@ -103,9 +103,10 @@ function generate_compdump() {
     # The audit is slow, so warn about insecure directories only when it is needed.
     handle_completion_insecurities
 
+    # Given an existing dump, compinit rebuilds it only if the number of completion files
+    # has changed, missing those renamed or edited. Remove it to always rebuild.
+    command rm -f -- "$zcompdump_path" "$zcompdump_path.zwc"
     compinit -i -d "$zcompdump_path"
-    # Keep $zcompdump_path younger than cache time even if it isn't regenerated.
-    touch "$zcompdump_path"
     print -r -- "$current_fpath" >| "$zcompdump_path.fpath"
   fi
   

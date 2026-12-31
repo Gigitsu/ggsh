@@ -9,7 +9,7 @@ be added to `fpath` before this plugin is loaded.
 Matching ignores case, also for partial words and substrings: both `f-b` and `bar`
 complete to `Foo-Bar`.
 
-The completion dump is checked again when it is older than 20 hours, or when a
+The completion dump is rebuilt when it is older than 20 hours, or when a
 directory in `fpath` has been added, removed or changed. Insecure directories are
 reported only then.
 
