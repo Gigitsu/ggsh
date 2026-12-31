@@ -13,6 +13,22 @@ The completion dump is rebuilt when it is older than 20 hours, or when a
 directory in `fpath` has been added, removed or changed. Insecure directories are
 reported only then.
 
+## Additional completions
+
+To add the completions of the [zsh-completions][2] project, load it before this plugin,
+for instance with [ggloader][3]:
+
+```sh
+ggl bundle 'zsh-users/zsh-completions'
+ggl bundle 'gigitsu/ggsh/completion'
+```
+
+Without a plugin manager, add the directory holding its functions to `fpath`:
+
+```sh
+fpath+=(/path/to/zsh-completions/src)
+```
+
 ## Aliases
 
 When completing a command name, aliases are listed one per line along with what
@@ -56,3 +72,5 @@ latter includes are not read. System users are offered only when nothing else ma
 - `LS_COLORS` used by default for Zsh [standard style][1] 'list-colors'.
 
 [1]: https://zsh.sourceforge.net/Doc/Release/Completion-System.html#Standard-Styles
+[2]: https://github.com/zsh-users/zsh-completions
+[3]: https://github.com/Gigitsu/ggloader
