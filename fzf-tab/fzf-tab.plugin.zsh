@@ -16,12 +16,14 @@
 if (( ! $+functions[fzf-tab-complete] )); then
   () {
     local dir
-    for dir in \
-      $GGSH_FZF_TAB_DIR \
-      ${HOMEBREW_PREFIX:-${commands[brew]:+${commands[brew]:h:h}}}/share/fzf-tab \
-      /usr/share/zsh/plugins/fzf-tab{,-git} \
+    local -a search_dirs=(
+      $GGSH_FZF_TAB_DIR
+      ${HOMEBREW_PREFIX:-${commands[brew]:+${commands[brew]:h:h}}}/share/fzf-tab
+      /usr/share/zsh/plugins/fzf-tab{,-git}
       ${XDG_DATA_HOME:-$HOME/.local/share}/ggsh/fzf-tab
-    do
+    )
+
+    for dir in $search_dirs; do
       [[ -r $dir/fzf-tab.zsh ]] || continue
       source $dir/fzf-tab.zsh
       return
