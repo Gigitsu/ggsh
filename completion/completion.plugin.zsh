@@ -88,7 +88,12 @@ function generate_compdump() {
   # or removed, so the dump is checked again regardless of its age.
   local -a newer_dirs=( ${^fpath}(N-/e['[[ $REPLY -nt $zcompdump_path ]]']) )
 
-  if [[ $zcompdump_path(#qNmh-20) ]] && (( ! $#newer_dirs )); then
+  # Directories removed from fpath, or added with an old modification time as package
+  # managers do, are not newer than the dump, so also compare fpath with the one used for it.
+  local current_fpath="$fpath" dumped_fpath
+  [[ -r $zcompdump_path.fpath ]] && IFS= read -r dumped_fpath < "$zcompdump_path.fpath"
+
+  if [[ $zcompdump_path(#qNmh-20) ]] && (( ! $#newer_dirs )) && [[ $current_fpath == $dumped_fpath ]]; then
     # The -C flag bypasses both the check for rebuilding the dump file and the
     # usual call to compaudit and it implies -i flag
     compinit -C -d "$zcompdump_path"
@@ -101,6 +106,7 @@ function generate_compdump() {
     compinit -i -d "$zcompdump_path"
     # Keep $zcompdump_path younger than cache time even if it isn't regenerated.
     touch "$zcompdump_path"
+    print -r -- "$current_fpath" >| "$zcompdump_path.fpath"
   fi
   
   # Execute code that does not affect the current session in the background.

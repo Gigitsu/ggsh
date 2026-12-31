@@ -10,7 +10,8 @@ Matching ignores case, also for partial words and substrings: both `f-b` and `ba
 complete to `Foo-Bar`.
 
 The completion dump is checked again when it is older than 20 hours, or when a
-directory in `fpath` has changed. Insecure directories are reported only then.
+directory in `fpath` has been added, removed or changed. Insecure directories are
+reported only then.
 
 ## Aliases
 
